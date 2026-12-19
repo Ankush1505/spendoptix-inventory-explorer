@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendOptix · Discover Inventory Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">SpendOptix</span>
+      <span class="divider">·</span>
+      <span class="subtitle">Discover Inventory</span>
+    </div>
+    <div class="topbar-right">
+      <span class="pill-note">30 raw rows -> 25 properties (20 active, 5 flagged)</span>
+      <button id="toggleFlaggedBtn" class="btn btn-ghost" type="button">
+        Show flagged (5)
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Brief Parser + Budget Estimator Extras -->
+    <section class="extras-grid">
+      <div class="card brief-card">
+        <div class="card-head">
+          <label for="briefInput" class="card-title">Paste a media brief to auto-fill filters</label>
+          <button id="loadTestBriefBtn" class="btn btn-link" type="button">
+            Load Test Brief
+          </button>
+        </div>
+        <div class="brief-row">
+          <input
+            id="briefInput"
+            type="text"
+            placeholder='e.g. "Reach women 25-34 in metros, Hindi and English, on premium video, under ₹250 CPM"'
+          />
+          <button id="parseBriefBtn" class="btn btn-secondary" type="button">Parse &amp; Apply</button>
+        </div>
+      </div>
+
+      <div class="card estimator-card">
+        <div class="card-head">
+          <label for="budgetInput" class="card-title">Budget &amp; Impressions Estimator</label>
+          <span id="shortlistBadge" class="badge badge-muted">Using all matches</span>
+        </div>
+        <div class="estimator-row">
+          <div class="input-prefix">
+            <span>₹</span>
+            <input id="budgetInput" type="number" min="0" step="10000" value="500000" />
+          </div>
+          <div class="estimator-stats">
+            <div><strong id="estImpressions">0</strong><span>est. impressions</span></div>
+            <div><strong id="estAvgCpm">₹0</strong><span>avg CPM</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Row Filter Panel -->
+    <section class="card filter-panel">
+      <div class="filter-row">
+        <span class="row-label">
+          Filters <span id="activeFilterCount" class="count-pill">0</span>
+        </span>
+        <div class="dropdown-group" id="inventoryFilters"></div>
+      </div>
+
+      <div class="filter-row filter-row-bottom">
+        <span class="row-label">Audience</span>
+        <div class="dropdown-group" id="audienceFilters"></div>
+
+        <div class="filter-actions">
+          <span id="pendingNotice" class="pending-note hidden">Unapplied changes</span>
+          <button id="clearAllBtn" class="btn btn-ghost" type="button">Clear all</button>
+          <button id="applyBtn" class="btn btn-primary" type="button">✓ Apply</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Bar + Metro Legend -->
+    <section class="summary-bar">
+      <div class="summary-text" id="summaryText">Loading properties...</div>
+      <div class="summary-controls">
+        <label for="sortSelect" class="sort-label">Sort:</label>
+        <select id="sortSelect" class="sort-select">
+          <option value="filtered_reach:desc">Filtered Reach (High -> Low)</option>
+          <option value="filtered_reach:asc">Filtered Reach (Low -> High)</option>
+          <option value="monthly_users:desc">Total India MAU (High -> Low)</option>
+          <option value="monthly_users:asc">Total India MAU (Low -> High)</option>
+          <option value="cpm_inr:asc">CPM ₹ (Low -> High)</option>
+          <option value="cpm_inr:desc">CPM ₹ (High -> Low)</option>
+          <option value="floor_cpm_inr:asc">Floor CPM ₹ (Low -> High)</option>
+          <option value="floor_cpm_inr:desc">Floor CPM ₹ (High -> Low)</option>
+          <option value="metro_share_pct:desc">Top 8 Metro % (High -> Low)</option>
+          <option value="female_pct:desc">Female Share % (High -> Low)</option>
+          <option value="age_25_34:desc">Age 25-34 % (High -> Low)</option>
+          <option value="affluent_pct:desc">Upper-Mid+Premium % (High -> Low)</option>
+        </select>
+        <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
+      </div>
+    </section>
+
+    <section class="metro-legend">
+      <span class="legend-title">Reading the reach bar (Top 8 metros):</span>
+      <div id="metroLegendItems" class="legend-items"></div>
+    </section>
+
+    <!-- Results Table -->
+    <section class="card table-card">
+      <div class="table-wrap">
+        <table id="inventoryTable">
+          <thead>
+            <tr>
+              <th class="col-check">
+                <input id="selectAllCheckbox" type="checkbox" title="Shortlist all visible" />
+              </th>
+              <th>Property</th>
+              <th>Environment</th>
+              <th>Media</th>
+              <th class="sortable" data-sort="filtered_reach">Reach (MAU) <span class="sort-arrow"></span></th>
+              <th class="sortable num" data-sort="cpm_inr">CPM (₹) <span class="sort-arrow"></span></th>
+              <th class="sortable num" data-sort="floor_cpm_inr">Floor (₹) <span class="sort-arrow"></span></th>
+              <th class="sortable num" data-sort="female_pct">Women % <span class="sort-arrow"></span></th>
+              <th class="sortable num" data-sort="age_25_34">25-34 % <span class="sort-arrow"></span></th>
+              <th>Language</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <h3>No properties match all active filters</h3>
+        <p id="emptyAdvice">Try loosening one of your active filters below:</p>
+        <div id="loosenSuggestions" class="loosen-list"></div>
+      </div>
+
+      <div class="table-footer">
+        <span id="footerCount">0 properties</span>
+        <span class="footer-note">Click any row to open audience splits, Top 8 metro breakdown, and estimation methods.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Property Detail Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="detailDrawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle">Property Name</h2>
+        <p id="drawerMeta" class="drawer-meta"></p>
+      </div>
+      <button id="closeDrawerBtn" class="close-btn" type="button" aria-label="Close">×</button>
+    </div>
+
+    <div id="drawerAlerts" class="drawer-alerts"></div>
+
+    <div class="drawer-body">
+      <div class="reach-cards">
+        <div class="reach-box reach-box-primary">
+          <span class="reach-box-label">Reach in current filters</span>
+          <strong id="drawerFilteredReach" class="reach-box-val">0M</strong>
+          <span id="drawerFilteredNote" class="reach-box-sub"></span>
+        </div>
+        <div class="reach-box">
+          <span class="reach-box-label">Max reach (India, MAU)</span>
+          <strong id="drawerTotalReach" class="reach-box-val">0M</strong>
+          <span id="drawerPricingNote" class="reach-box-sub"></span>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-head">
+          <h3>Top 8 Metro Reach</h3>
+          <span id="drawerMetroBadge" class="est-badge"></span>
+        </div>
+        <div id="drawerMetroBars" class="split-list"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-head">
+          <h3>Gender <span id="genderBaseNote" class="sub-base"></span></h3>
+          <span id="drawerGenderBadge" class="est-badge"></span>
+        </div>
+        <div id="drawerGenderBars" class="split-list"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-head">
+          <h3>Age <span id="ageBaseNote" class="sub-base"></span></h3>
+          <span id="drawerAgeBadge" class="est-badge"></span>
+        </div>
+        <div id="drawerAgeBars" class="split-list"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-head">
+          <h3>Household income (monthly)</h3>
+          <span id="drawerIncomeBadge" class="est-badge"></span>
+        </div>
+        <div id="drawerIncomeBars" class="split-list"></div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Affinities</h3>
+        <div id="drawerAffinities" class="tag-list"></div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Languages &amp; Geography</h3>
+        <p id="drawerGeoLang" class="geo-lang-text"></p>
+      </div>
+
+      <div class="drawer-section method-box">
+        <h3>How estimated &amp; Confidence</h3>
+        <ul id="drawerMethods" class="method-list"></ul>
+      </div>
+    </div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
