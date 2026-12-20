@@ -1,4 +1,4 @@
-"""Build cleaned_inventory.csv and web/data.json from raw_inventory.csv."""
+
 
 import csv
 import json
@@ -114,7 +114,6 @@ def build_properties(raw_rows):
         }
 
     return [
-        # 1. JioHotstar (merged OTT row 1 + CTV row 12)
         make_property(
             "jiohotstar",
             "JioHotstar",
@@ -145,7 +144,6 @@ def build_properties(raw_rows):
             ),
             merge_note=f"Merged OTT (row 1: ₹{by_row[1]['cpm_inr']}, 350M) + CTV (row 12: ₹{by_row[12]['cpm_inr']}, 35M); deduplicated MAU using max.",
         ),
-        # 2. ZEE5 (merged OTT row 4 + CTV row 19)
         make_property(
             "zee5",
             "ZEE5",
@@ -176,7 +174,6 @@ def build_properties(raw_rows):
             ),
             merge_note=f"Merged OTT (row 4: ₹{by_row[4]['cpm_inr']}, 79M) + CTV (row 19: ₹{by_row[19]['cpm_inr']}, 7.5M); deduplicated MAU using max.",
         ),
-        # 3. Aaj Tak (merged OTT App row 3 + Web row 30)
         make_property(
             "aajtak",
             "Aaj Tak",
@@ -207,7 +204,6 @@ def build_properties(raw_rows):
             ),
             merge_note=f"Merged Live TV App (row 3: ₹{by_row[3]['cpm_inr']}, 15M) + aajtak.in Web (row 30: ₹{by_row[30]['cpm_inr']}, 70M); deduplicated MAU.",
         ),
-        # 4. JioTV+ (merged OTT row 6 + CTV row 13 + Jio Setup Box row 16)
         make_property(
             "jiotv_plus",
             "JioTV+ (incl. Jio Set-Top Box)",
@@ -238,7 +234,6 @@ def build_properties(raw_rows):
             ),
             merge_note=f"Merged JioTV+ OTT (row 6: 18M), Jiotv+ CTV typo (row 13: 18M), and Jio Setup Box (row 16: 15M).",
         ),
-        # 5. Sun NXT (row 7)
         make_property(
             "sun_nxt",
             "Sun NXT",
@@ -268,7 +263,6 @@ def build_properties(raw_rows):
                 "80% floor on indicative ₹245 CPM", "Medium",
             ),
         ),
-        # 6. DramaBox (row 2)
         make_property(
             "dramabox",
             "DramaBox - Stream Drama Shorts",
@@ -298,7 +292,6 @@ def build_properties(raw_rows):
                 "75% floor on ₹155 indicative CPM", "Low",
             ),
         ),
-        # 7. Xiaomi TV+ (row 17)
         make_property(
             "xiaomi_tv_plus",
             "Xiaomi TV+: Watch Live TV",
@@ -328,7 +321,6 @@ def build_properties(raw_rows):
                 "80% floor on ₹245 CTV CPM", "Medium",
             ),
         ),
-        # 8. SAMSUNG TV PLUS (row 18 - CPM outlier kept active with warning)
         make_property(
             "samsung_tv_plus",
             "SAMSUNG TV PLUS",
@@ -359,7 +351,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="CPM outlier: ₹330 is highest in dataset (above CTV average ~₹220).",
         ),
-        # 9. Coolita Channel (row 11)
         make_property(
             "coolita_channel",
             "Coolita Channel",
@@ -389,7 +380,6 @@ def build_properties(raw_rows):
                 "78% floor on ₹205 CTV CPM", "Low",
             ),
         ),
-        # 10. TCL CHANNEL (row 15)
         make_property(
             "tcl_channel",
             "TCL CHANNEL",
@@ -419,7 +409,6 @@ def build_properties(raw_rows):
                 "78% floor on ₹220 CTV CPM", "Low",
             ),
         ),
-        # 11. MovieArk (row 20)
         make_property(
             "movieark",
             "MovieArk: Stream Movies & Live",
@@ -449,7 +438,6 @@ def build_properties(raw_rows):
                 "75% floor on ₹220 CPM", "Low",
             ),
         ),
-        # 12. moneycontrol.com (row 21)
         make_property(
             "moneycontrol",
             "moneycontrol.com",
@@ -479,7 +467,6 @@ def build_properties(raw_rows):
                 "80% floor on ₹85 Web CPM", "Medium",
             ),
         ),
-        # 13. newsbytesapp.com (row 22)
         make_property(
             "newsbytesapp",
             "newsbytesapp.com",
@@ -509,7 +496,6 @@ def build_properties(raw_rows):
                 "75% floor on ₹80 Web CPM", "Medium",
             ),
         ),
-        # 14. cricbuzz.com (row 23)
         make_property(
             "cricbuzz",
             "cricbuzz.com",
@@ -540,7 +526,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # 15. navbharattimes.indiatimes.com (row 24)
         make_property(
             "navbharattimes",
             "navbharattimes.indiatimes.com",
@@ -571,7 +556,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # 16. learncbse.in (row 25)
         make_property(
             "learncbse",
             "learncbse.in",
@@ -602,7 +586,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # 17. hindustantimes.com (row 26)
         make_property(
             "hindustantimes",
             "hindustantimes.com",
@@ -633,7 +616,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # 18. livehindustan.com (row 27)
         make_property(
             "livehindustan",
             "livehindustan.com",
@@ -664,7 +646,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # 19. jagran.com (row 28)
         make_property(
             "jagran",
             "jagran.com",
@@ -695,7 +676,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # 20. eenadu.net (row 29)
         make_property(
             "eenadu",
             "eenadu.net",
@@ -726,8 +706,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="Flat ₹70 rate card shared across 8 Web sites (indicative estimate).",
         ),
-        # --- FLAGGED PROPERTIES (non-Indian / global-first / TV browser utility) ---
-        # 21. Viki (row 5)
         make_property(
             "viki",
             "Viki: Asian Dramas & Movies",
@@ -757,7 +735,6 @@ def build_properties(raw_rows):
                 "80% floor on ₹180 CPM", "Low",
             ),
         ),
-        # 22. Plex (row 8)
         make_property(
             "plex",
             "Plex: Find Movies & TV Shows",
@@ -788,7 +765,6 @@ def build_properties(raw_rows):
             ),
             cpm_outlier_note="CPM outlier: ₹265 is highest OTT price despite only 200k India MAU.",
         ),
-        # 23. Soda Reels (row 9)
         make_property(
             "soda_reels",
             "Soda Reels - Drama & show",
@@ -818,7 +794,6 @@ def build_properties(raw_rows):
                 "75% floor on ₹110 CPM", "Low",
             ),
         ),
-        # 24. Fun Drama (row 10)
         make_property(
             "fun_drama",
             "Fun Drama - Watch Short Dramas",
@@ -848,7 +823,6 @@ def build_properties(raw_rows):
                 "75% floor on ₹155 CPM", "Low",
             ),
         ),
-        # 25. Browser TV Web - BrowseHere (row 14)
         make_property(
             "browsehere",
             "Browser TV Web - BrowseHere",
@@ -961,7 +935,6 @@ if __name__ == "__main__":
     raw = load_raw_rows()
     props = build_properties(raw)
 
-    # Confirm every one of the 30 raw rows is accounted for exactly once
     covered = sorted(r for p in props for r in p["raw_rows"])
     assert covered == list(range(1, 31)), f"Row coverage mismatch: {covered}"
 

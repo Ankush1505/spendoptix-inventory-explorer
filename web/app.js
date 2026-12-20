@@ -95,7 +95,6 @@ function sumShare(obj, selectedKeys) {
 
 function computeFilteredReach(prop, filters) {
   let factor = 1;
-  // Geography factor: if "Top 8 metros" selected (and not "National"), apply metro share
   if (filters.geography.includes("Top 8 metros") && !filters.geography.includes("National")) {
     factor *= prop.metro_share_pct / 100;
   }
@@ -126,7 +125,6 @@ function matchesFilters(prop, filters) {
   if (filters.minPrice !== "" && priceVal < Number(filters.minPrice)) return false;
   if (filters.maxPrice !== "" && priceVal > Number(filters.maxPrice)) return false;
 
-  // Audience filters combine with OR inside a field; ensure matched share > 0
   if (filters.gender.length > 0 && sumShare(prop.gender, filters.gender) <= 0) return false;
   if (filters.age.length > 0 && sumShare(prop.age, filters.age) <= 0) return false;
   if (filters.income.length > 0 && sumShare(prop.income, filters.income) <= 0) return false;
